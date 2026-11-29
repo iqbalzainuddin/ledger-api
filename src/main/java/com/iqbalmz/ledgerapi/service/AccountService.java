@@ -1,6 +1,7 @@
 package com.iqbalmz.ledgerapi.service;
 
 import com.iqbalmz.ledgerapi.domain.Account;
+import com.iqbalmz.ledgerapi.error.AccountNotFoundException;
 import com.iqbalmz.ledgerapi.error.DuplicateAccountException;
 import com.iqbalmz.ledgerapi.persistence.AccountRepository;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public Account getById(long id) {
-        return accountRepository.findById(id).orElseThrow();
+        return accountRepository.findById(id)
+            .orElseThrow(() -> new AccountNotFoundException(id));
     }
 }

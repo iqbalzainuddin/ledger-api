@@ -29,4 +29,14 @@ public class ProblemHandler {
         problem.setProperty("code", "INVALID_REQUEST");
         return problem;
     }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    ProblemDetail handleAccountNotFound(AccountNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        problem.setType(URI.create("https://example.com/problems/account-not-found"));
+        problem.setTitle("Account not found");
+        problem.setDetail("No account exists with id '" + ex.getAccountId() + "'.");
+        problem.setProperty("code", "ACCOUNT_NOT_FOUND");
+        return problem;
+    }
 }

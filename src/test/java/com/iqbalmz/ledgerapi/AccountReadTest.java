@@ -73,4 +73,11 @@ public class AccountReadTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.balanceMinorUnits").value(600));
     }
+
+    @Test
+    void returnsNotFoundForUnknownAccount() throws Exception {
+        mockMvc.perform(get("/api/v1/accounts/{id}", 999L))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+    }
 }
