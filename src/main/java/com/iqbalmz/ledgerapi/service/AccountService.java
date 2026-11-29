@@ -27,4 +27,9 @@ public class AccountService {
         Account account = new Account(externalId, clock.instant());
         return accountRepository.save(account);
     }
+
+    @Transactional(readOnly = true)
+    public Account getById(long id) {
+        return accountRepository.findById(id).orElseThrow();
+    }
 }
