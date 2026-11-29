@@ -45,4 +45,32 @@ public class AccountReadTest {
             .andExpect(jsonPath("$.id").value(id.intValue()))
             .andExpect(jsonPath("$.externalId").value(externalId));
     }
+
+    @Test
+    void includesBalanceInAccountResponse() throws Exception {
+        String externalId = "acct-read-balance-1";
+
+        mockMvc.perform(post("/api/v1/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"externalId\":\"" + externalId + "\"}"))
+            .andExpect(status().isCreated());
+
+        Long id = Objects.requireNonNull(jdbcTemplate.queryForObject(
+            "select id from account where external_id = ?",
+            Long.class,
+            externalId
+        ));
+        assertThat(id).isPositive();
+
+        int updated = jdbcTemplate.update(
+            "update account set balance_minor_units = ? where id = ?",
+            600,
+            id
+        );
+        assertThat(updated).isEqualTo(1);
+
+        mockMvc.perform(get("/api/v1/accounts/{id}", id))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.balanceMinorUnits").value(600));
+    }
 }
