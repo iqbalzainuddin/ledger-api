@@ -1,6 +1,7 @@
 package com.iqbalmz.ledgerapi.service;
 
 import com.iqbalmz.ledgerapi.domain.Account;
+import com.iqbalmz.ledgerapi.error.DuplicateAccountException;
 import com.iqbalmz.ledgerapi.persistence.AccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,10 @@ public class AccountService {
 
     @Transactional
     public Account create(String externalId) {
+        if (accountRepository.findByExternalId(externalId).isPresent()) {
+            throw new DuplicateAccountException(externalId);
+        }
+
         Account account = new Account(externalId, clock.instant());
         return accountRepository.save(account);
     }
