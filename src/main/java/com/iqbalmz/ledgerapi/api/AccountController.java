@@ -23,19 +23,23 @@ public class AccountController {
         this.accountService = accountService;
     }
 
-    @PostMapping
-    public ResponseEntity<AccountResponse> create(
-            @Valid @RequestBody CreateAccountRequest request
-    ) {
-        Account account = accountService.create(request.externalId());
-
-        AccountResponse body = new AccountResponse(
+    private AccountResponse toResponse(Account account) {
+        return new AccountResponse(
             account.getId(),
             account.getExternalId(),
             account.getBalanceMinorUnits(),
             CURRENCY_USD,
             account.getCreatedAt()
         );
+    }
+
+    @PostMapping
+    public ResponseEntity<AccountResponse> create(
+            @Valid @RequestBody CreateAccountRequest request
+    ) {
+        Account account = accountService.create(request.externalId());
+
+        AccountResponse body = toResponse(account);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
@@ -44,13 +48,7 @@ public class AccountController {
     public ResponseEntity<AccountResponse> getById(@PathVariable("id") long id) {
         Account account = accountService.getById(id);
 
-        AccountResponse body = new AccountResponse(
-            account.getId(),
-            account.getExternalId(),
-            account.getBalanceMinorUnits(),
-            CURRENCY_USD,
-            account.getCreatedAt()
-        );
+        AccountResponse body = toResponse(account);
 
         return ResponseEntity.ok(body);
     }
