@@ -43,7 +43,7 @@ public class AccountControllerTest {
                 .content("{\"externalId\":\"acct-db-1\"}"))
             .andExpect(status().isCreated());
 
-        Long id = jdbc.queryForObject("select id from account where externalId = ?", Long.class, "acct-db-1");
+        Long id = jdbc.queryForObject("select id from account where external_id = ?", Long.class, "acct-db-1");
         assertThat(id).isPositive();
     }
 }

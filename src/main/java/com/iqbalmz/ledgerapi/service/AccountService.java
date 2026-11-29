@@ -1,0 +1,25 @@
+package com.iqbalmz.ledgerapi.service;
+
+import com.iqbalmz.ledgerapi.domain.Account;
+import com.iqbalmz.ledgerapi.persistence.AccountRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+
+@Service
+public class AccountService {
+    private final AccountRepository accountRepository;
+    private final Clock clock;
+
+    public AccountService(AccountRepository accountRepository, Clock clock) {
+        this.accountRepository = accountRepository;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public Account create(String externalId) {
+        Account account = new Account(externalId, clock.instant());
+        return accountRepository.save(account);
+    }
+}
