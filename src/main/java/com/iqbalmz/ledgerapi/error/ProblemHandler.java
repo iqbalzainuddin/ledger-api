@@ -2,6 +2,7 @@ package com.iqbalmz.ledgerapi.error;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -16,6 +17,16 @@ public class ProblemHandler {
         problem.setTitle("Duplicate external id");
         problem.setDetail("An account with externalId '" + ex.getExternalId() + "' already exists.");
         problem.setProperty("code", "DUPLICATE_ACCOUNT");
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setType(URI.create("https://example.com/problems/invalid-request"));
+        problem.setTitle("Invalid request");
+        problem.setDetail("Request validation failed.");
+        problem.setProperty("code", "INVALID_REQUEST");
         return problem;
     }
 }

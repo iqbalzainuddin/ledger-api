@@ -46,4 +46,13 @@ public class AccountControllerTest {
         Long id = jdbc.queryForObject("select id from account where external_id = ?", Long.class, "acct-db-1");
         assertThat(id).isPositive();
     }
+
+    @Test
+    void rejectsBlankExternalId() throws Exception {
+        mockMvc.perform(post("/api/v1/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"externalId\":\"   \"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
 }
