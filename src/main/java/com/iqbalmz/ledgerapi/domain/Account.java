@@ -61,6 +61,6 @@ public class Account {
     }
 
     public void deposit(long amountMinorUnits) {
-        this.balanceMinorUnits += amountMinorUnits;
+        this.balanceMinorUnits = Math.addExact(this.balanceMinorUnits, amountMinorUnits);
     }
 }

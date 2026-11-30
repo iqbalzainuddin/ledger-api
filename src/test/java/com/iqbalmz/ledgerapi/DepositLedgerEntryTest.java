@@ -8,12 +8,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -37,10 +39,11 @@ public class DepositLedgerEntryTest {
             externalId
         ));
 
-        mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+        MvcResult result = mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"amountMinorUnits\":1000}"))
-            .andExpect(status().isCreated());
+            .andExpect(status().isCreated())
+            .andReturn();
 
         Long count = Objects.requireNonNull(jdbcTemplate.queryForObject(
             "select count(*) from ledger_entry "
@@ -50,5 +53,9 @@ public class DepositLedgerEntryTest {
             1000L
         ));
         assertThat(count).isEqualTo(1L);
+        jsonPath("$.depositEntryId").isNumber().match(result);
+        jsonPath("$.accountId").value(accountId.intValue()).match(result);
+        jsonPath("$.amountMinorUnits").value(1000).match(result);
+        jsonPath("$.balanceMinorUnits").value(1000).match(result);
     }
 }

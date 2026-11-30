@@ -20,11 +20,11 @@ public class DepositController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> deposit(
+    public ResponseEntity<DepositResponse> deposit(
         @PathVariable("accountId") long accountId,
         @Valid @RequestBody DepositRequest request
     ) {
-        accountService.deposit(accountId, request.amountMinorUnits());
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        DepositResponse body = accountService.deposit(accountId, request.amountMinorUnits());
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 }
