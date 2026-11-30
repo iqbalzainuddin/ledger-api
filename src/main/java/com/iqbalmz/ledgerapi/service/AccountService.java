@@ -34,4 +34,12 @@ public class AccountService {
         return accountRepository.findById(id)
             .orElseThrow(() -> new AccountNotFoundException(id));
     }
+
+    @Transactional
+    public void deposit(long accountId, long amountMinorUnits) {
+        Account account = accountRepository.findById(accountId)
+            .orElseThrow(() -> new AccountNotFoundException(accountId));
+
+        account.deposit(amountMinorUnits);
+    }
 }

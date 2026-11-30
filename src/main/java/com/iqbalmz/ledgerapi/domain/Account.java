@@ -59,4 +59,8 @@ public class Account {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public void deposit(long amountMinorUnits) {
+        this.balanceMinorUnits += amountMinorUnits;
+    }
 }
