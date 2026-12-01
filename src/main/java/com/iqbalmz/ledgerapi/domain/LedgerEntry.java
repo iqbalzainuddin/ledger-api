@@ -52,6 +52,14 @@ public class LedgerEntry {
         return new LedgerEntry(accountId, amountMinorUnits, EntryType.DEPOSIT, createdAt);
     }
 
+    public static LedgerEntry debit(long accountId, long amountMinorUnits, Instant createdAt) {
+        return new LedgerEntry(accountId, amountMinorUnits, EntryType.DEBIT, createdAt);
+    }
+
+    public static LedgerEntry credit(long accountId, long amountMinorUnits, Instant createdAt) {
+        return new LedgerEntry(accountId, amountMinorUnits, EntryType.CREDIT, createdAt);
+    }
+
     public long getId() {
         return id;
     }

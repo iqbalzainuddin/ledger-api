@@ -63,4 +63,12 @@ public class Account {
     public void deposit(long amountMinorUnits) {
         this.balanceMinorUnits = Math.addExact(this.balanceMinorUnits, amountMinorUnits);
     }
+
+    public void debit(long amountMinorUnits) {
+        long updated = Math.subtractExact(balanceMinorUnits, amountMinorUnits);
+        if (updated < 0) {
+            throw new IllegalStateException("insufficient funds");
+        }
+        this.balanceMinorUnits = updated;
+    }
 }
