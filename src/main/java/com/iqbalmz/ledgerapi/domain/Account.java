@@ -1,5 +1,6 @@
 package com.iqbalmz.ledgerapi.domain;
 
+import com.iqbalmz.ledgerapi.error.InsufficientFundsException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -67,7 +68,11 @@ public class Account {
     public void debit(long amountMinorUnits) {
         long updated = Math.subtractExact(balanceMinorUnits, amountMinorUnits);
         if (updated < 0) {
-            throw new IllegalStateException("insufficient funds");
+            throw new InsufficientFundsException(
+                this.id,
+                amountMinorUnits,
+                this.balanceMinorUnits
+            );
         }
         this.balanceMinorUnits = updated;
     }

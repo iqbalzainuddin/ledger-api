@@ -39,4 +39,14 @@ public class ProblemHandler {
         problem.setProperty("code", "ACCOUNT_NOT_FOUND");
         return problem;
     }
+
+    @ExceptionHandler(InsufficientFundsException.class)
+    ProblemDetail handleInsufficientFunds(InsufficientFundsException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        problem.setType(URI.create("https://example.com/problems/insufficient-funds"));
+        problem.setTitle("Insufficient funds");
+        problem.setDetail(ex.getMessage());
+        problem.setProperty("code", "INSUFFICIENT_FUNDS");
+        return problem;
+    }
 }
