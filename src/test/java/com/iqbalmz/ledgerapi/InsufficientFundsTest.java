@@ -46,7 +46,7 @@ public class InsufficientFundsTest {
 
     private void assertBalance(long accountId, long expected) {
         Long balance = Objects.requireNonNull(jdbcTemplate.queryForObject(
-            "select balance_minor_units from account where account_id = ?",
+            "select balance_minor_units from account where id = ?",
             Long.class,
             accountId
         ));
@@ -66,7 +66,7 @@ public class InsufficientFundsTest {
                     + ",\"toAccountId\":" + destAcctId
                     + ",\"amountMinorUnits\":600}"))
             .andExpect(status().isUnprocessableContent())
-            .andExpect(jsonPath("$.code").value("INSUFFICIENT_FUND"));
+            .andExpect(jsonPath("$.code").value("INSUFFICIENT_FUNDS"));
 
         assertBalance(sourceAcctId, 500L);
         assertBalance(destAcctId, 0L);
@@ -81,7 +81,7 @@ public class InsufficientFundsTest {
         assertThat(transferEntryCount).isZero();
 
         Long transferCount = Objects.requireNonNull(jdbcTemplate.queryForObject(
-            "select count(*) from transfer where from_account_id = ? and to_account_id",
+            "select count(*) from transfer where from_account_id = ? and to_account_id = ?",
             Long.class,
             sourceAcctId,
             destAcctId
