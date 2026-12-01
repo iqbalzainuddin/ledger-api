@@ -54,14 +54,15 @@ public class TransferControllerTest extends LedgerIntegrationTest {
         long accountId = createAccount("acct-transfer-same-1");
         deposit(accountId, "deposit-transfer-same-1", 1000L);
 
-        mockMvc.perform(post("/api/v1/transfers")
+        MvcResult result = mockMvc.perform(post("/api/v1/transfers")
                 .header("Idempotency-Key", "transfer-same-fr-led-013")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fromAccountId\":" + accountId
                     + ",\"toAccountId\":" + accountId
                     + ",\"amountMinorUnits\":400}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+            .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+            .andReturn();
 
         assertBalance(accountId, 1000L);
 
@@ -73,12 +74,17 @@ public class TransferControllerTest extends LedgerIntegrationTest {
         ));
         assertThat(transferEntryCount).isZero();
 
-        Long TransferCount = Objects.requireNonNull(jdbcTemplate.queryForObject(
+        Long transferCount = Objects.requireNonNull(jdbcTemplate.queryForObject(
             "select count(*) from transfer where from_account_id = ? and to_account_id = ?",
             Long.class,
             accountId,
             accountId
         ));
-        assertThat(TransferCount).isZero();
+        assertThat(transferCount).isZero();
+
+        jsonPath("$.status").value(400).match(result);
+        jsonPath("$.type").value("https://example.com/problems/invalid-request").match(result);
+        jsonPath("$.title").value("Invalid request").match(result);
+        jsonPath("$.detail").value("Request validation failed.").match(result);
     }
 }
