@@ -40,6 +40,7 @@ public class DepositLedgerEntryTest {
         ));
 
         MvcResult result = mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", "deposit-" + accountId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"amountMinorUnits\":1000}"))
             .andExpect(status().isCreated())

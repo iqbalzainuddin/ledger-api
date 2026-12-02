@@ -4,6 +4,7 @@ import com.iqbalmz.ledgerapi.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ public class DepositController {
     @PostMapping
     public ResponseEntity<DepositResponse> deposit(
         @PathVariable("accountId") long accountId,
+        @RequestHeader("Idempotency-Key") String idempotencyKey,
         @Valid @RequestBody DepositRequest request
     ) {
         DepositResponse body = accountService.deposit(accountId, request.amountMinorUnits());

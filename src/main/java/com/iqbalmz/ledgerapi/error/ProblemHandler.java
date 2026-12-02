@@ -3,6 +3,7 @@ package com.iqbalmz.ledgerapi.error;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -47,6 +48,16 @@ public class ProblemHandler {
         problem.setTitle("Insufficient funds");
         problem.setDetail(ex.getMessage());
         problem.setProperty("code", "INSUFFICIENT_FUNDS");
+        return problem;
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    ProblemDetail handleMissingHeader(MissingRequestHeaderException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setType(URI.create("https://example.com/problems/missing-idempotency-key"));
+        problem.setTitle("Missing idempotency key");
+        problem.setDetail("The Idempotency-Key header is required.");
+        problem.setProperty("code", "MISSING_IDEMPOTENCY_KEY");
         return problem;
     }
 }

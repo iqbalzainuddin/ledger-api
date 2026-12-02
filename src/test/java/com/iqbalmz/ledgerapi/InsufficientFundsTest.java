@@ -21,7 +21,7 @@ public class InsufficientFundsTest extends LedgerIntegrationTest {
         deposit(sourceAcctId, "deposit-insufficient-source", 500L);
 
         MvcResult result = mockMvc.perform(post("/api/v1/transfers")
-                .header("Idempotency-Key", "transfer-insufficient-fr-led-012")
+                .header("Idempotency-Key", "transfer-" + sourceAcctId + "-" + destAcctId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fromAccountId\":" + sourceAcctId
                     + ",\"toAccountId\":" + destAcctId

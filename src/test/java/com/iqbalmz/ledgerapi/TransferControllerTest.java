@@ -21,7 +21,7 @@ public class TransferControllerTest extends LedgerIntegrationTest {
         deposit(sourceAccountId, "deposit-source-fr-led-011", 1000L);
 
         MvcResult result = mockMvc.perform(post("/api/v1/transfers")
-                .header("Idempotency-Key", "transfer-fr-led-011")
+                .header("Idempotency-Key", "transfer-" + sourceAccountId + "-" + destAccountId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fromAccountId\":" + sourceAccountId
                     + ",\"toAccountId\":" + destAccountId
@@ -52,10 +52,10 @@ public class TransferControllerTest extends LedgerIntegrationTest {
     @Test
     void rejectsTransferWithSameSourceAndDestination() throws Exception {
         long accountId = createAccount("acct-transfer-same-1");
-        deposit(accountId, "deposit-transfer-same-1", 1000L);
+        deposit(accountId, "deposit-" + accountId, 1000L);
 
         MvcResult result = mockMvc.perform(post("/api/v1/transfers")
-                .header("Idempotency-Key", "transfer-same-fr-led-013")
+                .header("Idempotency-Key", "transfer-" + accountId + "-" + accountId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fromAccountId\":" + accountId
                     + ",\"toAccountId\":" + accountId

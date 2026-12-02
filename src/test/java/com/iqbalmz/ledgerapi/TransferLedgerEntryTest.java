@@ -19,7 +19,7 @@ public class TransferLedgerEntryTest extends LedgerIntegrationTest {
         deposit(sourceAcctId, "deposit-transfer-entry-source", 1000L);
 
         mockMvc.perform(post("/api/v1/transfers")
-                .header("Idempotency-Key", "transfer-entry-fr-led-014")
+                .header("Idempotency-Key", "transfer-" + sourceAcctId + "-" + destAcctId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fromAccountId\":" + sourceAcctId
                     + ",\"toAccountId\":" + destAcctId

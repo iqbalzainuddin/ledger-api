@@ -18,11 +18,13 @@ public class DepositControllerTest extends LedgerIntegrationTest {
         long id = createAccount("acct-deposit-1");
 
         mockMvc.perform(post("/api/v1/accounts/{id}/deposits", id)
+                .header("Idempotency-Key", "deposit-" + id + "-1000")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"amountMinorUnits\":1000}"))
             .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/v1/accounts/{id}/deposits", id)
+                    .header("Idempotency-Key", "deposit-" + id + "-500")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"amountMinorUnits\":500}"))
             .andExpect(status().isCreated());
@@ -40,6 +42,7 @@ public class DepositControllerTest extends LedgerIntegrationTest {
         long accountId = createAccount("acct-deposit-zero");
 
         mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", "deposit-" + accountId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"amountMinorUnits\":0}"))
             .andExpect(status().isBadRequest())
@@ -53,6 +56,7 @@ public class DepositControllerTest extends LedgerIntegrationTest {
         long accountId = createAccount("acct-deposit-negative");
 
         mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", "deposit-" + accountId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"amountMinorUnits\":-1}"))
             .andExpect(status().isBadRequest())
