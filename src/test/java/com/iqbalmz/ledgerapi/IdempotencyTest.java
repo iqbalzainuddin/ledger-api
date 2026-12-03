@@ -146,4 +146,42 @@ public class IdempotencyTest extends LedgerIntegrationTest {
 
         assertThat(expiresAt).isEqualTo(Objects.requireNonNull(createdAt).plus(Duration.ofHours(24)));
     }
+
+    @Test
+    void rejectsSameKeyWithDifferentPayload() throws Exception {
+        long sourceAccountId = createAccount("acct-conflict-source");
+        long destAccountId = createAccount("acct-conflict-dest");
+        deposit(sourceAccountId, "deposit-conflict-source", 1000L);
+
+        String key = "conflict-transfer-" + sourceAccountId + "-" + destAccountId;
+
+        mockMvc.perform(post("/api/v1/transfers")
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fromAccountId\":" + sourceAccountId
+                    + ",\"toAccountId\":" + destAccountId
+                    + ",\"amountMinorUnits\":100}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        mockMvc.perform(post("/api/v1/transfers")
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fromAccountId\":" + sourceAccountId
+                    + ",\"toAccountId\":" + destAccountId
+                    + ",\"amountMinorUnits\":200}"))
+            .andExpect(status().isConflict())
+            .andReturn();
+
+        assertBalance(sourceAccountId, 900L);
+        assertBalance(destAccountId, 100L);
+
+        Integer transferCount = Objects.requireNonNull(jdbcTemplate.queryForObject(
+            "select count(*) from transfer where from_account_id = ? and to_account_id = ? ",
+            Integer.class,
+            sourceAccountId,
+            destAccountId
+        ));
+        assertThat(transferCount).isEqualTo(1);
+    }
 }
