@@ -5,6 +5,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Objects;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -54,5 +59,91 @@ public class IdempotencyTest extends LedgerIntegrationTest {
         jsonPath("$.title").value("Missing idempotency key").match(result);
         jsonPath("$.detail").value("The Idempotency-Key header is required.").match(result);
         jsonPath("$.code").value("MISSING_IDEMPOTENCY_KEY").match(result);
+    }
+
+    @Test
+    void replaysOriginalResponseForSameKeyAndSamePayload() throws Exception {
+        long sourceAcctId = createAccount("acct-replay-idempotency-source");
+        long destAcctId = createAccount("acct-replay-idempotency-dest");
+        deposit(sourceAcctId, "deposit-acct-source", 1000L);
+
+        String body = "{\"fromAccountId\":" + sourceAcctId
+            + ",\"toAccountId\":" + destAcctId
+            + ",\"amountMinorUnits\":400}";
+
+        MvcResult firstResult = mockMvc.perform(post("/api/v1/transfers")
+                .header("Idempotency-Key", "replay-transfer-key")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        MvcResult secondResult = mockMvc.perform(post("/api/v1/transfers")
+                .header("Idempotency-Key", "replay-transfer-key")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        assertThat(secondResult.getResponse().getContentAsString())
+            .isEqualTo(firstResult.getResponse().getContentAsString());
+
+        assertBalance(sourceAcctId, 600L);
+        assertBalance(destAcctId, 400L);
+
+        Integer transferCount = Objects.requireNonNull(jdbcTemplate.queryForObject(
+            "select count(*) from transfer where from_account_id = ? and to_account_id = ?",
+            Integer.class,
+            sourceAcctId,
+            destAcctId
+        ));
+        assertThat(transferCount).isEqualTo(1);
+
+        Instant createdAt = jdbcTemplate.queryForObject(
+            "select created_at from idempotency_record where idem_key = ?", Instant.class, "replay-transfer-key");
+        Instant expiresAt = jdbcTemplate.queryForObject(
+            "select expires_at from idempotency_record where idem_key = ?", Instant.class, "replay-transfer-key");
+
+        assertThat(expiresAt).isEqualTo(Objects.requireNonNull(createdAt).plus(Duration.ofHours(24)));
+    }
+
+    @Test
+    void replaysDepositOriginalResponseForSameKeyAndSamePayload() throws Exception {
+        long accountId = createAccount("acct-deposit-replay");
+
+        MvcResult firstResult = mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", "replay-deposit-key")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amountMinorUnits\":1000}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        MvcResult secondResult = mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", "replay-deposit-key")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amountMinorUnits\":1000}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        assertThat(secondResult.getResponse().getContentAsString())
+            .isEqualTo(firstResult.getResponse().getContentAsString());
+
+        assertBalance(accountId, 1000L);
+
+        Long ledgerEntryCount = Objects.requireNonNull(jdbcTemplate.queryForObject(
+            "select count(*) from ledger_entry where account_id = ? "
+                + "and entry_type = 'DEPOSIT' and amount_minor_units = ?",
+            Long.class,
+            accountId,
+            1000L
+        ));
+        assertThat(ledgerEntryCount).isEqualTo(1L);
+
+        Instant createdAt = jdbcTemplate.queryForObject(
+            "select created_at from idempotency_record where idem_key = ?", Instant.class, "replay-deposit-key");
+        Instant expiresAt = jdbcTemplate.queryForObject(
+            "select expires_at from idempotency_record where idem_key = ?", Instant.class, "replay-deposit-key");
+
+        assertThat(expiresAt).isEqualTo(Objects.requireNonNull(createdAt).plus(Duration.ofHours(24)));
     }
 }

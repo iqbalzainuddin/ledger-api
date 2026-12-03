@@ -26,7 +26,7 @@ public class DepositController {
         @RequestHeader("Idempotency-Key") String idempotencyKey,
         @Valid @RequestBody DepositRequest request
     ) {
-        DepositResponse body = accountService.deposit(accountId, request.amountMinorUnits());
+        DepositResponse body = accountService.deposit(accountId, request.amountMinorUnits(), idempotencyKey);
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 }

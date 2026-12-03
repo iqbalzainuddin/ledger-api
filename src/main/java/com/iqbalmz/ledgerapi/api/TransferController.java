@@ -24,7 +24,7 @@ public class TransferController {
         @RequestHeader("Idempotency-Key") String idempotencyKey,
         @Valid @RequestBody TransferRequest request
     ) {
-        TransferResponse body = transferService.post(request);
+        TransferResponse body = transferService.post(request, idempotencyKey);
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 }

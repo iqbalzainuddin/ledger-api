@@ -21,19 +21,22 @@ public class TransferService {
     private final LedgerEntryRepository ledgerEntryRepository;
     private final TransferRepository transferRepository;
     private final Clock clock;
+    private final RequestHasher requestHasher;
+    private final IdempotencyService idempotencyService;
 
     public TransferService(AccountRepository accountRepository,
                            LedgerEntryRepository ledgerEntryRepository,
                            TransferRepository transferRepository,
-                           Clock clock) {
+                           Clock clock, RequestHasher requestHasher, IdempotencyService idempotencyService) {
         this.accountRepository = accountRepository;
         this.ledgerEntryRepository = ledgerEntryRepository;
         this.transferRepository = transferRepository;
         this.clock = clock;
+        this.requestHasher = requestHasher;
+        this.idempotencyService = idempotencyService;
     }
 
-    @Transactional
-    public TransferResponse post(TransferRequest request) {
+    private TransferResponse postTransfer(TransferRequest request) {
         Account source = accountRepository.findById(request.fromAccountId())
             .orElseThrow(() -> new AccountNotFoundException(request.fromAccountId()));
 
@@ -68,6 +71,24 @@ public class TransferService {
             transfer.getAmountMinorUnits(),
             transfer.getStatus().name(),
             transfer.getCreatedAt()
+        );
+    }
+
+    @Transactional
+    public TransferResponse post(TransferRequest request, String idempotencyKey) {
+        String endpoint = "POST /api/v1/transfers";
+        String hash = requestHasher.sha256(
+            "from=" + request.fromAccountId()
+            + "|to=" + request.toAccountId()
+            + "|amount=" + request.amountMinorUnits()
+        );
+
+        return idempotencyService.execute(
+            endpoint,
+            idempotencyKey,
+            hash,
+            TransferResponse.class,
+            () -> postTransfer(request)
         );
     }
 }
