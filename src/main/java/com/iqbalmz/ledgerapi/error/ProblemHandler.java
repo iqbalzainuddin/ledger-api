@@ -60,4 +60,14 @@ public class ProblemHandler {
         problem.setProperty("code", "MISSING_IDEMPOTENCY_KEY");
         return problem;
     }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    ProblemDetail handleIdempotencyConflict(IdempotencyConflictException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        problem.setType(URI.create("https://example.com/problems/idempotency-conflict"));
+        problem.setTitle("Idempotency conflict");
+        problem.setDetail(ex.getMessage());
+        problem.setProperty("code", "IDEMPOTENCY_CONFLICT");
+        return problem;
+    }
 }

@@ -1,6 +1,7 @@
 package com.iqbalmz.ledgerapi.service;
 
 import com.iqbalmz.ledgerapi.domain.IdempotencyRecord;
+import com.iqbalmz.ledgerapi.error.IdempotencyConflictException;
 import com.iqbalmz.ledgerapi.persistence.IdempotencyRecordRepository;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
@@ -33,6 +34,10 @@ public class IdempotencyService {
 
         if (existingRecord.isPresent()) {
             IdempotencyRecord record = existingRecord.get();
+
+            if (!record.getPayloadHash().equals(payloadHash)) {
+                throw new IdempotencyConflictException();
+            }
 
             return jsonMapper.readValue(record.getResponseSnapshot(), responseType);
         }
