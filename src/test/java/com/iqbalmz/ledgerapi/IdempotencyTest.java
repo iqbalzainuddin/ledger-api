@@ -164,7 +164,7 @@ public class IdempotencyTest extends LedgerIntegrationTest {
             .andExpect(status().isCreated())
             .andReturn();
 
-        mockMvc.perform(post("/api/v1/transfers")
+        MvcResult conflictResult = mockMvc.perform(post("/api/v1/transfers")
                 .header("Idempotency-Key", key)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fromAccountId\":" + sourceAccountId
@@ -183,5 +183,36 @@ public class IdempotencyTest extends LedgerIntegrationTest {
             destAccountId
         ));
         assertThat(transferCount).isEqualTo(1);
+
+        jsonPath("$.type").value("https://example.com/problems/idempotency-conflict").match(conflictResult);
+        jsonPath("$.title").value("Idempotency conflict").match(conflictResult);
+        jsonPath("$.detail").value("The idempotency key was already used with a different request payload.").match(conflictResult);
+        jsonPath("$.code").value("IDEMPOTENCY_CONFLICT").match(conflictResult);
+    }
+
+    @Test
+    void rejectsSameDepositKeyWithDifferentPayload() throws Exception {
+        long accountId = createAccount("acct-conflict-deposit");
+        String key = "conflict-deposit-" + accountId;
+
+        mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amountMinorUnits\":1000}"))
+            .andExpect(status().isCreated());
+
+        MvcResult conflictResult = mockMvc.perform(post("/api/v1/accounts/{accountId}/deposits", accountId)
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amountMinorUnits\":2000}"))
+            .andExpect(status().isConflict())
+            .andReturn();
+
+        assertBalance(accountId, 1000L);
+
+        jsonPath("$.type").value("https://example.com/problems/idempotency-conflict").match(conflictResult);
+        jsonPath("$.title").value("Idempotency conflict").match(conflictResult);
+        jsonPath("$.detail").value("The idempotency key was already used with a different request payload.").match(conflictResult);
+        jsonPath("$.code").value("IDEMPOTENCY_CONFLICT").match(conflictResult);
     }
 }
