@@ -304,8 +304,9 @@ verified by a test or a measurement.
 - [ ] Enforce the 24-hour idempotency expiry and purge old records
 - [ ] Expose and test `/actuator/metrics`
 - [ ] Measure transfer latency at 50 req/s and publish reproducible numbers
-- [ ] Add a CI workflow
-- [ ] Pin image base tags and add a vulnerability scan
+- [x] Add a CI workflow
+- [x] Pin image base tags
+- [ ] Add a vulnerability scan
 
 ## Data model and limitations
 
