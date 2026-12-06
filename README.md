@@ -40,20 +40,36 @@ Each item is visible in the code, the tests, or the commit history of this repos
 
 ## Quick start
 
-You need JDK 21, Docker, and the Maven wrapper (included in the repository).
+You need Docker. The Maven wrapper is included in the repository.
 
-Start PostgreSQL:
+### Run with Docker Compose
 
 ```bash
-docker run -d --rm --name ledger-postgres \
-  -e POSTGRES_DB=ledger \
-  -e POSTGRES_USER=ledger \
-  -e POSTGRES_PASSWORD=ledger \
-  -p 5432:5432 \
-  postgres:18
+docker compose up --build
 ```
 
-Start the API. Flyway creates the schema on startup:
+This builds the application image, starts PostgreSQL 18, waits for it to become healthy, and
+starts the API. Flyway creates the schema on startup.
+
+The API listens on `http://localhost:8080`. The interactive API reference is at
+`http://localhost:8080/swagger-ui.html`; the OpenAPI document is at `/v3/api-docs`.
+
+The compose file uses development-only credentials (`ledger` / `ledger`). Stop and remove the
+database volume with:
+
+```bash
+docker compose down -v
+```
+
+### Run the API on the host
+
+Start only PostgreSQL:
+
+```bash
+docker compose up -d postgres
+```
+
+Then run the application with JDK 21:
 
 ```bash
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ledger
@@ -62,8 +78,8 @@ export SPRING_DATASOURCE_PASSWORD=ledger
 ./mvnw spring-boot:run
 ```
 
-The API listens on `http://localhost:8080`. The interactive API reference is at
-`http://localhost:8080/swagger-ui.html`; the OpenAPI document is at `/v3/api-docs`.
+The image build packages the application without running tests. Use `mvn -B verify` as the
+correctness gate.
 
 ## Architecture
 
@@ -288,8 +304,9 @@ verified by a test or a measurement.
 - [ ] Enforce the 24-hour idempotency expiry and purge old records
 - [ ] Expose and test `/actuator/metrics`
 - [ ] Measure transfer latency at 50 req/s and publish reproducible numbers
-- [ ] Add `compose.yaml` and a CI workflow
-- [ ] Add a license, a Docker image build, and a vulnerability scan
+- [ ] Add a CI workflow
+- [ ] Pin image base tags and add a vulnerability scan
+- [ ] Add a license
 
 ## Data model and limitations
 
