@@ -1,0 +1,8 @@
+.git
+.gitignore
+.idea
+src/test
+target
+docs
+*.log
+README.md
