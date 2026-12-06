@@ -306,7 +306,6 @@ verified by a test or a measurement.
 - [ ] Measure transfer latency at 50 req/s and publish reproducible numbers
 - [ ] Add a CI workflow
 - [ ] Pin image base tags and add a vulnerability scan
-- [ ] Add a license
 
 ## Data model and limitations
 
@@ -381,5 +380,4 @@ entry listing.
 
 ## License
 
-No license file has been added yet. Until one is added, the repository is all rights reserved.
-Adding a license is on the roadmap.
+[MIT](LICENSE)
