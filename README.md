@@ -1,5 +1,7 @@
 # Ledger API
 
+[![CI](https://github.com/iqbalzainuddin/ledger-api/actions/workflows/ci.yml/badge.svg)](https://github.com/iqbalzainuddin/ledger-api/actions/workflows/ci.yml)
+
 > A Java 21 / Spring Boot 4 REST API for USD accounts, deposits, and transfers, built to
 > demonstrate transactional correctness, idempotency, and optimistic locking.
 
